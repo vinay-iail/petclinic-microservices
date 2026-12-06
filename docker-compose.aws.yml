@@ -1,0 +1,83 @@
+# Production AWS Free Tier Override: Amazon RDS PostgreSQL (3 isolated DBs) + AWS X-Ray Daemon
+# Usage on EC2:
+#   sudo docker compose --env-file .env.aws -f docker-compose.yml -f docker-compose.aws.yml up -d --build
+
+services:
+  xray-daemon:
+    image: amazon/aws-xray-daemon:latest
+    container_name: petclinic-xray-daemon
+    network_mode: host
+    command: ["-o", "-n", "${AWS_REGION:-us-east-1}", "-b", "0.0.0.0:2000"]
+    restart: unless-stopped
+
+  owners-service:
+    environment:
+      - SPRING_PROFILES_ACTIVE=postgres
+      - DB_URL=jdbc:postgresql://${RDS_HOST}:5432/ownersdb?sslmode=require
+      - DB_USERNAME=owners_user
+      - DB_PASSWORD=${OWNERS_DB_PASS}
+      - AWS_XRAY_ENABLED=true
+      - AWS_XRAY_DAEMON_ADDRESS=xray-daemon:2000
+      - JAVA_TOOL_OPTIONS=-Xms64m -Xmx192m
+    extra_hosts:
+      - "xray-daemon:host-gateway"
+    depends_on:
+      - xray-daemon
+    restart: unless-stopped
+
+  vets-service:
+    environment:
+      - SPRING_PROFILES_ACTIVE=postgres
+      - DB_URL=jdbc:postgresql://${RDS_HOST}:5432/vetsdb?sslmode=require
+      - DB_USERNAME=vets_user
+      - DB_PASSWORD=${VETS_DB_PASS}
+      - AWS_XRAY_ENABLED=true
+      - AWS_XRAY_DAEMON_ADDRESS=xray-daemon:2000
+      - JAVA_TOOL_OPTIONS=-Xms64m -Xmx192m
+    extra_hosts:
+      - "xray-daemon:host-gateway"
+    depends_on:
+      - xray-daemon
+    restart: unless-stopped
+
+  visits-service:
+    environment:
+      - SPRING_PROFILES_ACTIVE=postgres
+      - DB_URL=jdbc:postgresql://${RDS_HOST}:5432/visitsdb?sslmode=require
+      - DB_USERNAME=visits_user
+      - DB_PASSWORD=${VISITS_DB_PASS}
+      - SERVICES_OWNERS_URL=http://owners-service:8081
+      - AWS_XRAY_ENABLED=true
+      - AWS_XRAY_DAEMON_ADDRESS=xray-daemon:2000
+      - JAVA_TOOL_OPTIONS=-Xms64m -Xmx192m
+    extra_hosts:
+      - "xray-daemon:host-gateway"
+    depends_on:
+      owners-service:
+        condition: service_healthy
+      xray-daemon:
+        condition: service_started
+    restart: unless-stopped
+
+  api-gateway:
+    environment:
+      - AWS_XRAY_ENABLED=true
+      - AWS_XRAY_DAEMON_ADDRESS=xray-daemon:2000
+      - JAVA_TOOL_OPTIONS=-Xms64m -Xmx192m
+    extra_hosts:
+      - "xray-daemon:host-gateway"
+    depends_on:
+      owners-service:
+        condition: service_healthy
+      vets-service:
+        condition: service_healthy
+      visits-service:
+        condition: service_healthy
+      frontend-service:
+        condition: service_started
+      xray-daemon:
+        condition: service_started
+    restart: unless-stopped
+
+  frontend-service:
+    restart: unless-stopped

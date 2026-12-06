@@ -1,0 +1,17 @@
+# Maven build output
+**/target/
+*.jar
+
+# OS & IDE files
+.DS_Store
+.idea/
+*.iml
+.vscode/
+
+# Secrets & environment overrides
+.env
+.env.aws
+*.pem
+
+# Load test raw logs
+load-tests/results/*.raw

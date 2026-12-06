@@ -1,0 +1,61 @@
+# Local PostgreSQL override to verify 3-database isolation before connecting to Amazon RDS
+# Usage: docker compose -f docker-compose.yml -f docker-compose.postgres.yml up --build
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: petclinic-postgres
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres_admin
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./infra/rds/init-databases.sql:/docker-entrypoint-initdb.d/init-databases.sql:ro
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - petclinic-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  owners-service:
+    environment:
+      - SPRING_PROFILES_ACTIVE=postgres
+      - DB_URL=jdbc:postgresql://postgres:5432/ownersdb
+      - DB_USERNAME=owners_user
+      - DB_PASSWORD=owners_pass
+      - JAVA_TOOL_OPTIONS=-Xms64m -Xmx192m
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  vets-service:
+    environment:
+      - SPRING_PROFILES_ACTIVE=postgres
+      - DB_URL=jdbc:postgresql://postgres:5432/vetsdb
+      - DB_USERNAME=vets_user
+      - DB_PASSWORD=vets_pass
+      - JAVA_TOOL_OPTIONS=-Xms64m -Xmx192m
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  visits-service:
+    environment:
+      - SPRING_PROFILES_ACTIVE=postgres
+      - DB_URL=jdbc:postgresql://postgres:5432/visitsdb
+      - DB_USERNAME=visits_user
+      - DB_PASSWORD=visits_pass
+      - SERVICES_OWNERS_URL=http://owners-service:8081
+      - JAVA_TOOL_OPTIONS=-Xms64m -Xmx192m
+    depends_on:
+      postgres:
+        condition: service_healthy
+      owners-service:
+        condition: service_healthy
+
+volumes:
+  pgdata:

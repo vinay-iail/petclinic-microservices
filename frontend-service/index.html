@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Spring PetClinic — Cloud-Native Microservices</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --surface: #f8fafc;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --green: #16a34a;
+    --green-bg: #dcfce7;
+    --red: #dc2626;
+    --red-bg: #fee2e2;
+    --amber: #d97706;
+    --amber-bg: #fef3c7;
+    --purple: #7c3aed;
+    --purple-bg: #ede9fe;
+    --code-bg: #0f172a;
+    --code-text: #e2e8f0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+    color: #fff;
+    padding: 20px 28px;
+    border-bottom: 3px solid var(--primary);
+  }
+
+  .header-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.14);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+  }
+
+  .brand h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+  .brand p { font-size: 12.5px; color: #cbd5e1; }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .pill-btn {
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .pill-btn:hover { background: rgba(255,255,255,0.22); }
+
+  /* Health Bar */
+  .health-strip {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    padding: 12px 28px;
+  }
+
+  .health-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .health-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-right: 4px;
+  }
+
+  .status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #94a3b8;
+  }
+  .status-chip.up { background: var(--green-bg); border-color: #86efac; color: #166534; }
+  .status-chip.up .dot { background: var(--green); }
+  .status-chip.down { background: var(--red-bg); border-color: #fca5a5; color: #991b1b; }
+  .status-chip.down .dot { background: var(--red); }
+  .status-chip.warn { background: var(--amber-bg); border-color: #fcd34d; color: #92400e; }
+  .status-chip.warn .dot { background: var(--amber); }
+
+  /* Main Container */
+  main {
+    max-width: 1180px;
+    margin: 22px auto 40px;
+    padding: 0 28px;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .tab {
+    background: #fff;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.15s;
+  }
+  .tab:hover { border-color: var(--primary); color: var(--text); }
+  .tab.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+  }
+
+  .tab-badge {
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.08);
+  }
+  .tab.active .tab-badge { background: rgba(255,255,255,0.22); color: #fff; }
+
+  /* Panels */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+
+  .card-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .card-title { font-size: 17px; font-weight: 700; }
+  .card-subtitle { font-size: 12.5px; color: var(--muted); }
+
+  /* Controls */
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+
+  input, select {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-family: inherit;
+    background: #fff;
+    color: var(--text);
+  }
+  input:focus, select:focus { outline: 2px solid rgba(37,99,235,0.25); border-color: var(--primary); }
+
+  .btn {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn:hover { background: var(--primary-dark); }
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover { background: #e2e8f0; }
+  .btn-amber { background: var(--amber); color: #fff; }
+  .btn-amber:hover { background: #b45309; }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th {
+    text-align: left;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    padding: 10px 12px;
+    border-bottom: 2px solid var(--border);
+    background: var(--surface);
+  }
+  td {
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f8fafc; }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    margin: 2px 4px 2px 0;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+  }
+  .badge.purple { background: var(--purple-bg); color: var(--purple); border-color: #ddd6fe; }
+  .badge.green { background: var(--green-bg); color: #166534; border-color: #86efac; }
+  .badge.amber { background: var(--amber-bg); color: #92400e; border-color: #fcd34d; }
+
+  /* Alerts */
+  .alert {
+    padding: 13px 16px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    margin-bottom: 14px;
+    border: 1px solid;
+  }
+  .alert-error { background: var(--red-bg); border-color: #fca5a5; color: #991b1b; }
+  .alert-warn { background: var(--amber-bg); border-color: #fcd34d; color: #92400e; }
+  .alert-success { background: var(--green-bg); border-color: #86efac; color: #166534; }
+
+  /* Form Grid */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  /* Filter chips */
+  .filter-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  /* Code / JSON box */
+  pre {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 16px;
+    border-radius: 10px;
+    font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+    font-size: 12.5px;
+    overflow-x: auto;
+    line-height: 1.55;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 18px;
+  }
+  @media (max-width: 860px) { .two-col { grid-template-columns: 1fr; } }
+
+  .step-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 10px;
+    font-size: 13px;
+  }
+  .step-box code {
+    display: block;
+    margin-top: 6px;
+    background: var(--code-bg);
+    color: #38bdf8;
+    padding: 7px 10px;
+    border-radius: 6px;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 12px;
+  }
+
+  /* Live API Log */
+  .log-bar {
+    background: #0f172a;
+    color: #94a3b8;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .log-method { color: #38bdf8; font-weight: 700; }
+  .log-ok { color: #4ade80; font-weight: 700; }
+  .log-err { color: #f87171; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon">🐾</div>
+      <div>
+        <h1>Spring PetClinic — Microservices Dashboard</h1>
+        <p>Separate Frontend Service → Spring Cloud API Gateway (:8080) → 3 Independent Services + Resilience4j</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="pill-btn" onclick="refreshAll()">↻ Refresh All</button>
+    </div>
+  </div>
+</header>
+
+<div class="health-strip">
+  <div class="health-inner">
+    <span class="health-label">Live Health:</span>
+    <span class="status-chip" id="h-gateway"><span class="dot"></span> API Gateway (:8080)</span>
+    <span class="status-chip" id="h-owners"><span class="dot"></span> Owners &amp; Pets (:8081)</span>
+    <span class="status-chip" id="h-vets"><span class="dot"></span> Veterinarians (:8082)</span>
+    <span class="status-chip" id="h-visits"><span class="dot"></span> Visits (:8083)</span>
+    <span class="status-chip" id="h-cb"><span class="dot"></span> Circuit Breaker: —</span>
+  </div>
+</div>
+
+<main>
+  <div class="log-bar" id="api-log">
+    <span>Last Gateway Call: <span class="log-method">READY</span> — Click any tab or button below</span>
+    <span id="log-time"></span>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('owners', this)">
+      👤 Owners &amp; Pets <span class="tab-badge" id="count-owners">—</span>
+    </button>
+    <button class="tab" onclick="switchTab('vets', this)">
+      🩺 Veterinarians <span class="tab-badge" id="count-vets">—</span>
+    </button>
+    <button class="tab" onclick="switchTab('visits', this)">
+      📅 Visits <span class="tab-badge" id="count-visits">—</span>
+    </button>
+    <button class="tab" onclick="switchTab('circuit', this)">
+      ⚡ Circuit Breaker Demo
+    </button>
+  </div>
+
+  <!-- OWNERS TAB -->
+  <section class="panel active" id="panel-owners">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Owners &amp; Pets Service</div>
+          <div class="card-subtitle">Routed via <code>GET /owners</code> → <code>owners-service:8081</code> (isolated database: <code>ownersdb</code>)</div>
+        </div>
+        <div class="controls">
+          <input id="owner-search" type="text" placeholder="Search last name (e.g. Davis)" onkeydown="if(event.key==='Enter') loadOwners()" />
+          <button class="btn" onclick="loadOwners()">Search</button>
+          <button class="btn btn-secondary" onclick="document.getElementById('owner-search').value=''; loadOwners()">Reset</button>
+        </div>
+      </div>
+      <div id="owners-alert"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Owner Name</th>
+              <th>Address</th>
+              <th>City</th>
+              <th>Telephone</th>
+              <th>Pets</th>
+            </tr>
+          </thead>
+          <tbody id="owners-body">
+            <tr><td colspan="6" style="color:var(--muted)">Loading owners...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Add New Owner (<code>POST /owners</code>)</div>
+      <div class="form-grid">
+        <input id="new-first" placeholder="First Name" />
+        <input id="new-last" placeholder="Last Name" />
+        <input id="new-addr" placeholder="Address" />
+        <input id="new-city" placeholder="City" />
+        <input id="new-phone" placeholder="Telephone" />
+        <button class="btn" onclick="addOwner()">+ Create Owner</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- VETS TAB -->
+  <section class="panel" id="panel-vets">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Veterinarians Service</div>
+          <div class="card-subtitle">Routed via <code>GET /vets</code> → <code>vets-service:8082</code> (isolated database: <code>vetsdb</code>)</div>
+        </div>
+        <div class="filter-chips" id="vet-filters">
+          <button class="chip active" onclick="loadVets('', this)">All</button>
+          <button class="chip" onclick="loadVets('radiology', this)">Radiology</button>
+          <button class="chip" onclick="loadVets('surgery', this)">Surgery</button>
+          <button class="chip" onclick="loadVets('dentistry', this)">Dentistry</button>
+        </div>
+      </div>
+      <div id="vets-alert"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Veterinarian</th>
+              <th>Specialties</th>
+            </tr>
+          </thead>
+          <tbody id="vets-body">
+            <tr><td colspan="3" style="color:var(--muted)">Loading veterinarians...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- VISITS TAB -->
+  <section class="panel" id="panel-visits">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Visits Service</div>
+          <div class="card-subtitle">Routed via <code>GET /visits</code> → <code>visits-service:8083</code> (isolated database: <code>visitsdb</code>)</div>
+        </div>
+        <button class="btn btn-secondary" onclick="loadVisits()">↻ Reload Visits</button>
+      </div>
+      <div id="visits-alert"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Pet ID</th>
+              <th>Pet Name</th>
+              <th>Visit Date</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody id="visits-body">
+            <tr><td colspan="5" style="color:var(--muted)">Loading visits...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Schedule New Visit (<code>POST /visits</code> — calls Owners Service with Circuit Breaker)</div>
+      <div class="form-grid">
+        <select id="visit-pet-id">
+          <option value="1">Pet #1 (Leo)</option>
+          <option value="2">Pet #2 (Basil)</option>
+          <option value="3">Pet #3 (Jewel)</option>
+          <option value="4">Pet #4 (Iggy)</option>
+          <option value="5">Pet #5 (George)</option>
+          <option value="6">Pet #6 (Mulligan)</option>
+        </select>
+        <input id="visit-desc" placeholder="Visit description (e.g. Annual vaccination)" />
+        <button class="btn" onclick="createVisit()">+ Schedule Visit</button>
+      </div>
+      <div id="visit-create-result" style="margin-top:14px;"></div>
+    </div>
+  </section>
+
+  <!-- CIRCUIT BREAKER DEMO TAB -->
+  <section class="panel" id="panel-circuit">
+    <div class="two-col">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">⚡ Live Resilience4j Circuit Breaker Test</div>
+            <div class="card-subtitle">Calls <code>GET /visits/pet/{id}/info</code> (Visits Service → Owners Service)</div>
+          </div>
+        </div>
+
+        <div class="controls" style="margin-bottom:14px;">
+          <select id="cb-pet-id">
+            <option value="1">Pet ID 1 (Leo)</option>
+            <option value="2">Pet ID 2 (Basil)</option>
+            <option value="3">Pet ID 3 (Jewel)</option>
+            <option value="4">Pet ID 4 (Iggy)</option>
+          </select>
+          <button class="btn" onclick="testCircuitBreaker()">Test Visits → Owners Call</button>
+          <button class="btn btn-secondary" onclick="checkHealth()">↻ Refresh Breaker State</button>
+        </div>
+
+        <div id="cb-banner"></div>
+        <pre id="cb-json">// Click "Test Visits → Owners Call" to see the live JSON response</pre>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:12px;">Live Demo Walkthrough</div>
+        <div class="step-box">
+          <strong>Step 1 — Healthy State (Circuit CLOSED)</strong><br />
+          Click <em>Test Visits → Owners Call</em>. Visits Service fetches live pet details from Owners Service.
+        </div>
+        <div class="step-box">
+          <strong>Step 2 — Simulate Service Failure</strong><br />
+          Run in Terminal to stop only the Owners container:
+          <code>docker compose stop owners-service</code>
+        </div>
+        <div class="step-box">
+          <strong>Step 3 — Graceful Degradation (Fallback)</strong><br />
+          Notice the red <strong>Owners DOWN</strong> badge at top, while <strong>Visits</strong> stays green. Click <em>Test Visits → Owners Call</em> again → returns <code>"_fallback": true</code> instead of crashing!
+        </div>
+        <div class="step-box">
+          <strong>Step 4 — Self-Healing Recovery</strong><br />
+          Restart Owners Service in Terminal:
+          <code>docker compose start owners-service</code>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  const API_BASE = (window.location.port === '3000' || window.location.protocol === 'file:')
+    ? 'http://localhost:8080'
+    : '';
+
+  function logApi(method, path, status, ms, corrId = '') {
+    const ok = status >= 200 && status < 300;
+    const base = API_BASE || window.location.origin;
+    const corrBadge = corrId ? ` · corrId=${corrId.slice(0, 8)}` : '';
+    document.getElementById('api-log').innerHTML =
+      `<span>Last Gateway Call: <span class="log-method">${method}</span> ${base}${path} → <span class="${ok ? 'log-ok' : 'log-err'}">${status}</span></span>` +
+      `<span>${ms} ms${corrBadge} · ${new Date().toLocaleTimeString()}</span>`;
+  }
+
+  async function apiFetch(path, options = {}) {
+    const t0 = performance.now();
+    const res = await fetch(API_BASE + path, options);
+    const ms = Math.round(performance.now() - t0);
+    const corrId = res.headers.get('X-Correlation-Id') || '';
+    logApi(options.method || 'GET', path, res.status, ms, corrId);
+    return res;
+  }
+
+  function switchTab(name, btn) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-' + name).classList.add('active');
+    if (name === 'owners') loadOwners();
+    if (name === 'vets') loadVets('');
+    if (name === 'visits') loadVisits();
+    if (name === 'circuit') checkHealth();
+  }
+
+  function setChip(id, label, state) {
+    const el = document.getElementById(id);
+    el.className = 'status-chip ' + state;
+    el.innerHTML = `<span class="dot"></span> ${label}`;
+  }
+
+  async function checkOneHealth(path, id, label) {
+    try {
+      const res = await fetch(API_BASE + path);
+      if (!res.ok) throw new Error(res.status);
+      const data = await res.json();
+      setChip(id, `${label}: UP`, 'up');
+      return data;
+    } catch {
+      setChip(id, `${label}: DOWN`, 'down');
+      return null;
+    }
+  }
+
+  async function checkHealth() {
+    await checkOneHealth('/actuator/health', 'h-gateway', 'API Gateway (:8080)');
+    await checkOneHealth('/health/owners', 'h-owners', 'Owners & Pets (:8081)');
+    await checkOneHealth('/health/vets', 'h-vets', 'Veterinarians (:8082)');
+    const visitsHealth = await checkOneHealth('/health/visits', 'h-visits', 'Visits (:8083)');
+
+    const cbDetails = visitsHealth?.components?.circuitBreakers?.details?.ownersService?.details;
+    if (cbDetails?.state) {
+      const st = cbDetails.state;
+      const cls = st === 'CLOSED' ? 'up' : (st === 'OPEN' ? 'down' : 'warn');
+      setChip('h-cb', `Circuit Breaker: ${st}`, cls);
+    } else {
+      setChip('h-cb', 'Circuit Breaker: READY', 'up');
+    }
+  }
+
+  async function loadOwners() {
+    const q = document.getElementById('owner-search').value.trim();
+    const path = q ? `/owners?lastName=${encodeURIComponent(q)}` : '/owners';
+    const alertEl = document.getElementById('owners-alert');
+    const tbody = document.getElementById('owners-body');
+    alertEl.innerHTML = '';
+    try {
+      const res = await apiFetch(path);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const owners = await res.json();
+      document.getElementById('count-owners').textContent = owners.length;
+      if (!owners.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="color:var(--muted)">No owners found.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = owners.map(o => `
+        <tr>
+          <td><strong>#${o.id}</strong></td>
+          <td><strong>${o.firstName} ${o.lastName}</strong></td>
+          <td>${o.address || ''}</td>
+          <td>${o.city || ''}</td>
+          <td>${o.telephone || ''}</td>
+          <td>${(o.pets || []).map(p => `<span class="badge">${p.name} (${p.type})</span>`).join('') || '<span style="color:var(--muted)">None</span>'}</td>
+        </tr>
+      `).join('');
+    } catch (e) {
+      document.getElementById('count-owners').textContent = 'DOWN';
+      alertEl.innerHTML = `<div class="alert alert-error"><strong>Owners Service is currently unavailable (${e.message}).</strong> Notice fault isolation: Vets Service, Visits Service, and the <strong>Circuit Breaker Demo</strong> tab still keep working!</div>`;
+      tbody.innerHTML = '<tr><td colspan="6" style="color:var(--red)">Unable to reach owners-service:8081</td></tr>';
+    }
+  }
+
+  async function addOwner() {
+    const payload = {
+      firstName: document.getElementById('new-first').value.trim(),
+      lastName: document.getElementById('new-last').value.trim(),
+      address: document.getElementById('new-addr').value.trim(),
+      city: document.getElementById('new-city').value.trim(),
+      telephone: document.getElementById('new-phone').value.trim()
+    };
+    if (!payload.firstName || !payload.lastName) {
+      alert('Please enter at least First Name and Last Name.');
+      return;
+    }
+    try {
+      const res = await apiFetch('/owners', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      ['new-first','new-last','new-addr','new-city','new-phone'].forEach(id => document.getElementById(id).value = '');
+      loadOwners();
+    } catch (e) {
+      document.getElementById('owners-alert').innerHTML = `<div class="alert alert-error">Could not create owner: ${e.message}</div>`;
+    }
+  }
+
+  async function loadVets(specialty = '', chipBtn = null) {
+    if (chipBtn) {
+      document.querySelectorAll('#vet-filters .chip').forEach(c => c.classList.remove('active'));
+      chipBtn.classList.add('active');
+    }
+    const path = specialty ? `/vets?specialty=${encodeURIComponent(specialty)}` : '/vets';
+    const alertEl = document.getElementById('vets-alert');
+    const tbody = document.getElementById('vets-body');
+    alertEl.innerHTML = '';
+    try {
+      const res = await apiFetch(path);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const vets = await res.json();
+      if (!specialty) document.getElementById('count-vets').textContent = vets.length;
+      tbody.innerHTML = vets.map(v => `
+        <tr>
+          <td><strong>#${v.id}</strong></td>
+          <td><strong>Dr. ${v.firstName} ${v.lastName}</strong></td>
+          <td>${(v.specialties && v.specialties.length) ? v.specialties.map(s => `<span class="badge purple">${s}</span>`).join('') : '<span class="badge">general</span>'}</td>
+        </tr>
+      `).join('');
+    } catch (e) {
+      alertEl.innerHTML = `<div class="alert alert-error">Unable to reach Vets Service (${e.message}).</div>`;
+    }
+  }
+
+  async function loadVisits() {
+    const alertEl = document.getElementById('visits-alert');
+    const tbody = document.getElementById('visits-body');
+    alertEl.innerHTML = '';
+    try {
+      const res = await apiFetch('/visits');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const visits = await res.json();
+      document.getElementById('count-visits').textContent = visits.length;
+      tbody.innerHTML = visits.map(v => `
+        <tr>
+          <td><strong>#${v.id}</strong></td>
+          <td>Pet #${v.petId}</td>
+          <td>${v.petName === 'Unknown Pet' ? '<span class="badge amber">Unknown Pet (Fallback)</span>' : `<strong>${v.petName}</strong>`}</td>
+          <td>${v.visitDate || ''}</td>
+          <td>${v.description || ''}</td>
+        </tr>
+      `).join('');
+    } catch (e) {
+      alertEl.innerHTML = `<div class="alert alert-error">Unable to reach Visits Service (${e.message}).</div>`;
+    }
+  }
+
+  async function createVisit() {
+    const petId = Number(document.getElementById('visit-pet-id').value);
+    const description = document.getElementById('visit-desc').value.trim() || 'Routine checkup';
+    const resultEl = document.getElementById('visit-create-result');
+    try {
+      const res = await apiFetch('/visits', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ petId, description })
+      });
+      const data = await res.json();
+      const isFallback = data?.petInfo?._fallback === true;
+      resultEl.innerHTML = `
+        <div class="alert ${isFallback ? 'alert-warn' : 'alert-success'}">
+          <strong>${isFallback ? '⚡ Circuit Breaker Fallback Used:' : '✅ Visit Scheduled Normally:'}</strong>
+          ${data.circuitBreakerStatus}
+        </div>
+        <pre>${JSON.stringify(data, null, 2)}</pre>
+      `;
+      document.getElementById('visit-desc').value = '';
+      loadVisits();
+      checkHealth();
+    } catch (e) {
+      resultEl.innerHTML = `<div class="alert alert-error">Request failed: ${e.message}</div>`;
+    }
+  }
+
+  async function testCircuitBreaker() {
+    const petId = document.getElementById('cb-pet-id').value;
+    const banner = document.getElementById('cb-banner');
+    const jsonEl = document.getElementById('cb-json');
+    try {
+      const res = await apiFetch(`/visits/pet/${petId}/info`);
+      const data = await res.json();
+      const isFallback = data._fallback === true;
+      if (isFallback) {
+        banner.innerHTML = `<div class="alert alert-warn"><strong>⚡ RESILIENCE4J FALLBACK TRIGGERED!</strong><br/>Owners Service is down, so Visits Service caught the failure and returned a graceful fallback response instead of a 500 error.</div>`;
+      } else {
+        banner.innerHTML = `<div class="alert alert-success"><strong>✅ HEALTHY INTER-SERVICE CALL (Circuit CLOSED)</strong><br/>Visits Service successfully retrieved live pet data for <strong>${data.name}</strong> from Owners Service.</div>`;
+      }
+      jsonEl.textContent = JSON.stringify(data, null, 2);
+      checkHealth();
+    } catch (e) {
+      banner.innerHTML = `<div class="alert alert-error">Error calling Visits Service: ${e.message}</div>`;
+    }
+  }
+
+  function refreshAll() {
+    checkHealth();
+    loadOwners();
+    loadVets('');
+    loadVisits();
+  }
+
+  refreshAll();
+  setInterval(checkHealth, 5000);
+</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+name: CI/CD — Frontend Web Dashboard (ECR + ECS Fargate)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'frontend-service/**'
+      - '.github/workflows/ci-cd-frontend.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'frontend-service/**'
+  workflow_dispatch:
+
+env:
+  AWS_REGION: us-east-1
+  ECR_REPOSITORY: petclinic/frontend-service
+  ECS_CLUSTER: petclinic-cluster
+  ECS_SERVICE: frontend-service
+
+jobs:
+  build-and-validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend-service
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate Frontend Assets & Build Docker Image
+        run: |
+          test -f index.html
+          docker build -t petclinic-frontend-service:${{ github.sha }} .
+
+  deploy-to-ecs:
+    needs: build-and-validate
+    if: github.event_name != 'pull_request' && secrets.AWS_ACCESS_KEY_ID != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build & Push Only Frontend Image to ECR
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+        run: |
+          docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:latest ./frontend-service
+          docker push $ECR_REGISTRY/$ECR_REPOSITORY:latest
+
+      - name: Redeploy Only Frontend Service on ECS Fargate
+        run: |
+          aws ecs update-service \
+            --cluster $ECS_CLUSTER \
+            --service $ECS_SERVICE \
+            --force-new-deployment \
+            --region $AWS_REGION

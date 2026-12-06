@@ -1,0 +1,17 @@
+# Runs the official Spring PetClinic monolith on port 8090 for side-by-side load testing
+# Usage: docker compose -f load-tests/docker-compose.monolith.yml up --build -d
+
+services:
+  petclinic-monolith:
+    build:
+      context: .
+      dockerfile: monolith.Dockerfile
+    container_name: petclinic-monolith
+    ports:
+      - "8090:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8080/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 15
+      start_period: 30s

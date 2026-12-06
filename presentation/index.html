@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spring PetClinic – Cloud Migration | Status Presentation</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1623;
+    --surface: #172036;
+    --surface2: #1e2a44;
+    --border: rgba(255,255,255,0.09);
+    --text: #f1f5f9;
+    --muted: #8fa3c0;
+    --accent: #4f8ef7;
+    --accent2: #7c5cfc;
+    --green: #34d399;
+    --orange: #fb923c;
+    --yellow: #fbbf24;
+    --red: #f87171;
+    --cyan: #22d3ee;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #000;
+    color: var(--text);
+    min-height: 100vh;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ── 16:9 Slide Container ── */
+  .deck {
+    width: 960px;
+    height: 540px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    transform: translateX(40px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+    pointer-events: none;
+  }
+
+  .slide.active {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: all;
+  }
+
+  .slide.exit {
+    opacity: 0;
+    transform: translateX(-40px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+
+  /* ── Slide Chrome (top bar + bottom bar) ── */
+  .slide-chrome-top {
+    height: 6px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    flex-shrink: 0;
+  }
+
+  .slide-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 32px 52px 24px;
+    background: var(--bg);
+    overflow: hidden;
+  }
+
+  .slide-chrome-bottom {
+    height: 36px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    flex-shrink: 0;
+  }
+
+  .slide-num { font-size: 11px; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+  .slide-class { font-size: 11px; color: var(--muted); }
+  .slide-presenter { font-size: 11px; color: var(--accent); font-weight: 600; }
+
+  /* ── Typography ── */
+  .slide-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .slide-title {
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.15;
+    color: var(--text);
+    margin-bottom: 24px;
+  }
+
+  .slide-title span {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* ── Bullet Points ── */
+  .bullets {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .bullets li {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: var(--text);
+  }
+
+  .bullet-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+    margin-top: 7px;
+  }
+
+  .bullet-dot.green { background: var(--green); }
+  .bullet-dot.orange { background: var(--orange); }
+  .bullet-dot.yellow { background: var(--yellow); }
+  .bullet-dot.red { background: var(--red); }
+  .bullet-dot.cyan { background: var(--cyan); }
+
+  .sub-bullets {
+    list-style: none;
+    margin-top: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .sub-bullets li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .sub-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--muted);
+    flex-shrink: 0;
+    margin-top: 7px;
+  }
+
+  /* ── Two Column ── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    flex: 1;
+  }
+
+  .col-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 22px;
+  }
+
+  .col-card-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .col-card-title.blue { color: var(--accent); }
+  .col-card-title.green { color: var(--green); }
+  .col-card-title.orange { color: var(--orange); }
+  .col-card-title.red { color: var(--red); }
+
+  /* ── Status Tags ── */
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 10px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    margin-left: 6px;
+  }
+  .tag-done { background: rgba(52,211,153,0.15); color: var(--green); border: 1px solid rgba(52,211,153,0.3); }
+  .tag-inprog { background: rgba(251,191,36,0.15); color: var(--yellow); border: 1px solid rgba(251,191,36,0.3); }
+  .tag-planned { background: rgba(143,163,192,0.1); color: var(--muted); border: 1px solid var(--border); }
+
+  /* ── Divider ── */
+  .divider {
+    width: 60px;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 100px;
+    margin-bottom: 20px;
+  }
+
+  /* ═══════════════════════════════════
+     SLIDE 1 — TITLE
+  ═══════════════════════════════════ */
+  #slide-1 .slide-body {
+    background: radial-gradient(ellipse 70% 60% at 15% 50%, rgba(79,142,247,0.1) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 70% at 85% 20%, rgba(124,92,252,0.08) 0%, transparent 60%),
+                var(--bg);
+    justify-content: center;
+    gap: 0;
+    padding: 40px 60px;
+  }
+
+  .title-eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 14px;
+  }
+
+  .title-main {
+    font-size: 46px;
+    font-weight: 900;
+    line-height: 1.0;
+    margin-bottom: 6px;
+  }
+
+  .title-main .line2 {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .title-meta {
+    margin-top: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .title-meta-row {
+    font-size: 13px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .title-meta-row::before {
+    content: '';
+    width: 20px;
+    height: 1px;
+    background: var(--accent);
+    display: inline-block;
+  }
+
+  .title-logo {
+    position: absolute;
+    right: 60px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-end;
+  }
+
+  .logo-badge {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    animation: floatBadge 3s ease-in-out infinite;
+  }
+
+  .logo-badge:nth-child(2) { animation-delay: 1s; }
+  .logo-badge:nth-child(3) { animation-delay: 2s; }
+
+  @keyframes floatBadge {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+
+  /* ═══════════════════════════════════
+     NAVIGATION
+  ═══════════════════════════════════ */
+  .nav {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 1000;
+    background: rgba(15,22,35,0.95);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    padding: 10px 20px;
+    border-radius: 100px;
+  }
+
+  .nav button {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 16px;
+    border-radius: 100px;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    transition: all 0.2s;
+    letter-spacing: 0.03em;
+  }
+
+  .nav button:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); }
+  .nav button:disabled { opacity: 0.3; cursor: default; }
+
+  .nav-counter { font-size: 12px; color: var(--muted); min-width: 48px; text-align: center; font-family: 'JetBrains Mono', monospace; }
+
+  .nav-dots { display: flex; gap: 5px; }
+  .nav-dot {
+    width: 5px; height: 5px; border-radius: 50%; background: var(--border);
+    cursor: pointer; transition: all 0.3s;
+  }
+  .nav-dot.active { width: 16px; border-radius: 3px; background: var(--accent); }
+
+  .kbd { position: fixed; bottom: 68px; right: 20px; font-size: 10px; color: var(--muted); opacity: 0.5; }
+
+  /* Fullscreen note */
+  .fs-hint { position: fixed; top: 12px; right: 12px; font-size: 10px; color: var(--muted); background: var(--surface); padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border); opacity: 0.7; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<div class="deck" id="deck">
+
+  <!-- ══════════════════════════════════════════
+       SLIDE 1 — TITLE
+  ══════════════════════════════════════════ -->
+  <div class="slide active" id="slide-1">
+    <div class="slide-chrome-top"></div>
+    <div class="slide-body">
+      <div class="title-eyebrow">Project Status Presentation</div>
+      <div class="title-main">
+        Spring PetClinic<br>
+        <span class="line2">Cloud Migration</span>
+      </div>
+      <div class="title-meta">
+        <div class="title-meta-row">Cloud Computing — CSC 547</div>
+        <div class="title-meta-row">Vinay Kumar Simma &nbsp;·&nbsp; Pradeep Yarlagadda &nbsp;·&nbsp; Praneeth Reddy Ambati</div>
+        <div class="title-meta-row">November 23, 2024</div>
+      </div>
+
+      <div class="title-logo">
+        <div class="logo-badge">🧩 3 Microservices</div>
+        <div class="logo-badge">☁️ AWS Cloud Native</div>
+        <div class="logo-badge">⚡ Resilience4j</div>
+      </div>
+    </div>
+    <div class="slide-chrome-bottom">
+      <span class="slide-class">CSC 547 — Cloud Computing</span>
+      <span class="slide-presenter">Vinay Kumar Simma</span>
+      <span class="slide-num">1 / 8</span>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       SLIDE 2 — INTRODUCTION
+  ══════════════════════════════════════════ -->
+  <div class="slide" id="slide-2">
+    <div class="slide-chrome-top"></div>
+    <div class="slide-body">
+      <div class="slide-label">Slide 2 of 8</div>
+      <div class="slide-title">Introduction</div>
+      <div class="divider"></div>
+      <ul class="bullets">
+        <li>
+          <div class="bullet-dot"></div>
+          <div>
+            <strong>What we will cover today:</strong> We will walk through the Spring PetClinic application we chose to migrate, the microservices architecture we have designed and partially implemented, and the two professor-recommended enhancements we are adding.
+          </div>
+        </li>
+        <li>
+          <div class="bullet-dot"></div>
+          <div>
+            <strong>Implementation status:</strong> Three independent Spring Boot microservices have been built, containerized with Docker, and are running locally — with one enhancement (Resilience4j circuit breaker) already implemented.
+          </div>
+        </li>
+        <li>
+          <div class="bullet-dot"></div>
+          <div>
+            <strong>Demo:</strong> We will demonstrate the services running and the circuit breaker pattern in action, showing what happens when one service goes down.
+          </div>
+        </li>
+        <li>
+          <div class="bullet-dot"></div>
+          <div>
+            <strong>Remaining work:</strong> We will outline the cloud deployment to AWS (ECS + Fargate + RDS) and the distributed tracing enhancement (AWS X-Ray) planned for the final submission.
+          </div>
+        </li>
+      </ul>
+    </div>
+    <div class="slide-chrome-bottom">
+      <span class="slide-class">CSC 547 — Cloud Computing</span>
+      <span class="slide-presenter">Vinay Kumar Simma</span>
+      <span class="slide-num">2 / 8</span>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       SLIDE 3 — ORIGINAL PROJECT
+  ══════════════════════════════════════════ -->
+  <div class="slide" id="slide-3">
+    <div class="slide-chrome-top"></div>
+    <div class="slide-body">
+      <div class="slide-label">Original Project — Slide 3 of 8</div>
+      <div class="slide-title">Spring PetClinic: <span>The Original System</span></div>
+      <div class="divider"></div>
+      <ul class="bullets">
+        <li>
+          <div class="bullet-dot"></div>
+          <div>
+            <strong>What it is:</strong> Spring PetClinic is a widely-used reference Java application that manages a veterinary clinic — including owner records, pet details, veterinarian profiles, and appointment visits. It is built as a single monolithic Spring Boot application backed by one shared database.
+          </div>
+        </li>
+        <li>
+          <div class="bullet-dot"></div>
+          <div>
+            <strong>Monolith limitations:</strong> Every code change requires redeploying the entire application, a failure in any one module can crash the whole system, and no single feature can be scaled independently to meet demand.
+          </div>
+        </li>
+        <li>
+          <div class="bullet-dot"></div>
+          <div>
+            <strong>Three core domains:</strong> The application contains three natural business domains — Owners &amp; Pets, Veterinarians, and Visits — which form the basis for our microservice decomposition.
+          </div>
+        </li>
+        <li>
+          <div class="bullet-dot"></div>
+          <div>
+            <strong>Why it was chosen:</strong> PetClinic has realistic domain relationships, transactional workflows, shared database dependencies, and an active open-source community, making it an ideal candidate for a cloud-native migration study.
+          </div>
+        </li>
+      </ul>
+    </div>
+    <div class="slide-chrome-bottom">
+      <span class="slide-class">CSC 547 — Cloud Computing</span>
+      <span class="slide-presenter">Pradeep Yarlagadda</span>
+      <span class="slide-num">3 / 8</span>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       SLIDE 4 — WHAT WE HAVE COMPLETED (Original)
+  ══════════════════════════════════════════ -->
+  <div class="slide" id="slide-4">
+    <div class="slide-chrome-top"></div>
+    <div class="slide-body">
+      <div class="slide-label">Implementation Status — Slide 4 of 8</div>
+      <div class="slide-title">What We Have <span>Completed</span></div>
+      <div class="divider"></div>
+      <div class="two-col">
+        <div class="col-card">
+          <div class="col-card-title green">✅ Completed</div>
+          <ul class="bullets" style="gap:10px;">
+            <li>
+              <div class="bullet-dot green"></div>
+              <div style="font-size:13px;"><strong>Owners &amp; Pets Service</strong> — Full REST API (CRUD) with its own H2/PostgreSQL database, sample data loaded on startup, and health check endpoint. <span class="tag tag-done">✓ Done</span></div>
+            </li>
+            <li>
+              <div class="bullet-dot green"></div>
+              <div style="font-size:13px;"><strong>Vets Service</strong> — Full REST API with specialty filtering, independent database, and sample data for 6 veterinarians. <span class="tag tag-done">✓ Done</span></div>
+            </li>
+            <li>
+              <div class="bullet-dot green"></div>
+              <div style="font-size:13px;"><strong>Visits Service</strong> — REST API with inter-service calls to Owners, protected by a Resilience4j circuit breaker with fallback. <span class="tag tag-done">✓ Done</span></div>
+            </li>
+            <li>
+              <div class="bullet-dot green"></div>
+              <div style="font-size:13px;"><strong>Spring Cloud API Gateway</strong> — Single entry point routing all client requests to the correct service on port 8080. <span class="tag tag-done">✓ Done</span></div>
+            </li>
+            <li>
+              <div class="bullet-dot green"></div>
+              <div style="font-size:13px;"><strong>Docker Compose</strong> — All 4 services orchestrated locally with health checks and service dependencies. <span class="tag tag-done">✓ Done</span></div>
+            </li>
+          </ul>
+        </div>
+        <div class="col-card">
+          <div class="col-card-title orange">🔄 In Progress / Planned</div>
+          <ul class="bullets" style="gap:10px;">
+            <li>
+              <div class="bullet-dot orange"></div>
+              <div style="font-size:13px;"><strong>AWS ECR + ECS Fargate</strong> — Docker images will be pushed to ECR and deployed as independent ECS services on Fargate. <span class="tag tag-inprog">In Progress</span></div>
+            </li>
+            <li>
+              <div class="bullet-dot orange"></div>
+              <div style="font-size:13px;"><strong>Amazon RDS PostgreSQL</strong> — Replace H2 in-memory databases with a production RDS instance containing three isolated databases. <span class="tag tag-planned">Planned</span></div>
+            </li>
+            <li>
+              <div class="bullet-dot orange"></div>
+              <div style="font-size:13px;"><strong>Application Load Balancer</strong> — Route traffic to ECS tasks and handle health checks at the cloud level. <span class="tag tag-planned">Planned</span></div>
+            </li>
+            <li>
+              <div class="bullet-dot orange"></div>
+              <div style="font-size:13px;"><strong>GitHub Actions CI/CD</strong> — Automated pipeline that builds, tests, and deploys only the service whose code changed. <span class="tag tag-planned">Planned</span></div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-chrome-bottom">
+      <span class="slide-class">CSC 547 — Cloud Computing</span>
+      <span class="slide-presenter">Pradeep Yarlagadda</span>
+      <span class="slide-num">4 / 8</span>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       SLIDE 5 — ENHANCEMENTS: WHAT WE'RE ADDING
+  ══════════════════════════════════════════ -->
+  <div class="slide" id="slide-5">
+    <div class="slide-chrome-top"></div>
+    <div class="slide-body">
+      <div class="slide-label">Enhancements — Slide 5 of 8</div>
+      <div class="slide-title">Modifications &amp; <span>Enhancements</span></div>
+      <div class="divider"></div>
+      <ul class="bullets">
+        <li>
+          <div class="bullet-dot"></div>
+          <div>
+            <strong>Enhancement 1 — Resilience4j Circuit Breaker</strong> <span class="tag tag-done">✓ Implemented</span><br>
+            The Visits Service uses a circuit breaker to protect its REST call to the Owners Service. When the Owners Service is unavailable, the circuit opens and returns a graceful fallback response instead of crashing.
+          </div>
+        </li>
+        <li>
+          <div class="bullet-dot" style="background:var(--yellow)"></div>
+          <div>
+            <strong>Three circuit breaker states:</strong> CLOSED (normal — calls pass through), OPEN (service down — fallback returns), and HALF-OPEN (recovery — test calls allowed). The system automatically self-heals after 15 seconds.
+          </div>
+        </li>
+        <li>
+          <div class="bullet-dot cyan"></div>
+          <div>
+            <strong>Enhancement 2 — AWS X-Ray Distributed Tracing</strong> <span class="tag tag-inprog">In Progress</span><br>
+            AWS X-Ray will be integrated into all three services to trace every request end-to-end across service boundaries and generate a visual service dependency map.
+          </div>
+        </li>
+        <li>
+          <div class="bullet-dot cyan"></div>
+          <div>
+            <strong>Why these two enhancements:</strong> Circuit breakers directly prove fault tolerance — a core microservices benefit. X-Ray provides the operational observability needed to analyze system behavior, both of which were specifically identified by the professor as high-value graduate-level additions.
+          </div>
+        </li>
+      </ul>
+    </div>
+    <div class="slide-chrome-bottom">
+      <span class="slide-class">CSC 547 — Cloud Computing</span>
+      <span class="slide-presenter">Praneeth Reddy Ambati</span>
+      <span class="slide-num">5 / 8</span>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       SLIDE 6 — ENHANCEMENTS: STATUS
+  ══════════════════════════════════════════ -->
+  <div class="slide" id="slide-6">
+    <div class="slide-chrome-top"></div>
+    <div class="slide-body">
+      <div class="slide-label">Enhancement Status — Slide 6 of 8</div>
+      <div class="slide-title">Enhancements: <span>Implementation Status</span></div>
+      <div class="divider"></div>
+      <div class="two-col">
+        <div class="col-card" style="border-color:rgba(52,211,153,0.3);">
+          <div class="col-card-title green">⚡ Resilience4j — DONE</div>
+          <ul class="bullets" style="gap:9px;">
+            <li>
+              <div class="bullet-dot green"></div>
+              <div style="font-size:13px;">Added <code style="font-family:monospace;font-size:12px;background:var(--surface2);padding:1px 5px;border-radius:4px;">resilience4j-spring-boot3</code> dependency and <code style="font-family:monospace;font-size:12px;background:var(--surface2);padding:1px 5px;border-radius:4px;">@CircuitBreaker</code> annotation to the OwnersClient class in the Visits Service.</div>
+            </li>
+            <li>
+              <div class="bullet-dot green"></div>
+              <div style="font-size:13px;">Fallback method returns a structured response with <code style="font-family:monospace;font-size:12px;background:var(--surface2);padding:1px 5px;border-radius:4px;">"_fallback": true</code> so the API consumer knows the data is degraded, not an error.</div>
+            </li>
+            <li>
+              <div class="bullet-dot green"></div>
+              <div style="font-size:13px;">Circuit breaker metrics exposed via <code style="font-family:monospace;font-size:12px;background:var(--surface2);padding:1px 5px;border-radius:4px;">/actuator/health</code> endpoint — circuit state is visible in real time.</div>
+            </li>
+            <li>
+              <div class="bullet-dot green"></div>
+              <div style="font-size:13px;">Configured with 50% failure threshold, 10-call sliding window, 15-second open state duration, and automatic transition to half-open.</div>
+            </li>
+          </ul>
+        </div>
+        <div class="col-card" style="border-color:rgba(34,211,238,0.3);">
+          <div class="col-card-title" style="color:var(--cyan);">🔍 AWS X-Ray — Next Steps</div>
+          <ul class="bullets" style="gap:9px;">
+            <li>
+              <div class="bullet-dot cyan"></div>
+              <div style="font-size:13px;">Will add AWS X-Ray SDK for Java to each service and configure the X-Ray daemon as a sidecar container on ECS Fargate.</div>
+            </li>
+            <li>
+              <div class="bullet-dot cyan"></div>
+              <div style="font-size:13px;">Request correlation IDs will be propagated across all three services so X-Ray can stitch together the full trace for every incoming request.</div>
+            </li>
+            <li>
+              <div class="bullet-dot cyan"></div>
+              <div style="font-size:13px;">The resulting service map will visually show Visits → Owners inter-service dependencies and the circuit breaker trip points.</div>
+            </li>
+            <li>
+              <div class="bullet-dot cyan"></div>
+              <div style="font-size:13px;">Native integration with Application Load Balancer and ECS means no extra infrastructure — just the SDK dependency and IAM permissions.</div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-chrome-bottom">
+      <span class="slide-class">CSC 547 — Cloud Computing</span>
+      <span class="slide-presenter">Praneeth Reddy Ambati</span>
+      <span class="slide-num">6 / 8</span>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       SLIDE 7 — ISSUES & OBSTACLES
+  ══════════════════════════════════════════ -->
+  <div class="slide" id="slide-7">
+    <div class="slide-chrome-top"></div>
+    <div class="slide-body">
+      <div class="slide-label">Challenges — Slide 7 of 8</div>
+      <div class="slide-title">Issues &amp; <span>Obstacles</span></div>
+      <div class="divider"></div>
+      <ul class="bullets">
+        <li>
+          <div class="bullet-dot red"></div>
+          <div>
+            <strong>Database-per-service data consistency:</strong> When the Visits Service needs pet details to store with a visit record, it must call the Owners Service at runtime. If the Owners Service is unavailable, we cannot validate the pet ID — which is why the circuit breaker with fallback became a priority rather than a stretch goal.
+          </div>
+        </li>
+        <li>
+          <div class="bullet-dot red"></div>
+          <div>
+            <strong>Local development environment:</strong> Java and Maven were not pre-installed on the development machine, requiring all builds to be performed inside Docker containers — which significantly increases build times (10–15 minutes per full rebuild) compared to native builds.
+          </div>
+        </li>
+        <li>
+          <div class="bullet-dot red"></div>
+          <div>
+            <strong>Apple Silicon (ARM64) compatibility:</strong> The standard Maven Docker image (<code style="font-family:monospace;font-size:12px;background:var(--surface2);padding:1px 5px;border-radius:4px;">maven:3.9-eclipse-temurin-17-alpine</code>) does not support ARM64. We resolved this by switching to <code style="font-family:monospace;font-size:12px;background:var(--surface2);padding:1px 5px;border-radius:4px;">eclipse-temurin:17-jdk</code> with Maven installed at build time.
+          </div>
+        </li>
+        <li>
+          <div class="bullet-dot yellow"></div>
+          <div>
+            <strong>Cloud deployment timeline:</strong> The AWS infrastructure setup (ECR, ECS, Fargate, RDS, ALB) requires careful IAM configuration and VPC networking. We are currently completing the Docker Compose local validation before pushing to AWS to ensure services are production-ready.
+          </div>
+        </li>
+        <li>
+          <div class="bullet-dot yellow"></div>
+          <div>
+            <strong>Gateway routing with reactive stack:</strong> Spring Cloud Gateway uses a reactive (WebFlux) runtime, which conflicts with blocking servlet APIs. We resolved this by keeping each microservice on the standard servlet stack and treating the gateway as a pure routing layer.
+          </div>
+        </li>
+      </ul>
+    </div>
+    <div class="slide-chrome-bottom">
+      <span class="slide-class">CSC 547 — Cloud Computing</span>
+      <span class="slide-presenter">Praneeth Reddy Ambati</span>
+      <span class="slide-num">7 / 8</span>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       SLIDE 8 — CONCLUSION
+  ══════════════════════════════════════════ -->
+  <div class="slide" id="slide-8">
+    <div class="slide-chrome-top"></div>
+    <div class="slide-body">
+      <div class="slide-label">Conclusion — Slide 8 of 8</div>
+      <div class="slide-title">Conclusion &amp; <span>Next Steps</span></div>
+      <div class="divider"></div>
+      <ul class="bullets">
+        <li>
+          <div class="bullet-dot"></div>
+          <div>
+            <strong>What we have shown today:</strong> We decomposed Spring PetClinic into three independent microservices (Owners &amp; Pets, Vets, Visits), each with its own REST API and database, routed through a Spring Cloud API Gateway — and demonstrated them running together via Docker Compose.
+          </div>
+        </li>
+        <li>
+          <div class="bullet-dot green"></div>
+          <div>
+            <strong>Resilience4j is live:</strong> The circuit breaker enhancement is fully implemented and demonstrates that the Visits Service degrades gracefully when the Owners Service is unavailable — directly proving the fault isolation benefit that motivates microservices adoption.
+          </div>
+        </li>
+        <li>
+          <div class="bullet-dot orange"></div>
+          <div>
+            <strong>Immediate next steps:</strong> Deploy all four containers to AWS (ECR → ECS Fargate → RDS → ALB) and set up the GitHub Actions CI/CD pipeline with per-service deployment triggers.
+          </div>
+        </li>
+        <li>
+          <div class="bullet-dot cyan"></div>
+          <div>
+            <strong>Remaining enhancements:</strong> Integrate AWS X-Ray distributed tracing and run comparative load tests (monolith vs. microservices) to produce the evaluation metrics table the professor identified as essential for the final submission.
+          </div>
+        </li>
+        <li>
+          <div class="bullet-dot yellow"></div>
+          <div>
+            <strong>Final goal:</strong> Deliver a fully cloud-deployed system on AWS with measurable evidence of independent scalability, fault isolation, and operational observability — going beyond implementation to demonstrate architectural analysis.
+          </div>
+        </li>
+      </ul>
+    </div>
+    <div class="slide-chrome-bottom">
+      <span class="slide-class">CSC 547 — Cloud Computing</span>
+      <span class="slide-presenter">Vinay Kumar Simma</span>
+      <span class="slide-num">8 / 8</span>
+    </div>
+  </div>
+
+</div><!-- /deck -->
+
+<!-- Navigation -->
+<div class="nav">
+  <button id="btn-prev" onclick="prevSlide()" disabled>← Prev</button>
+  <div class="nav-dots" id="nav-dots"></div>
+  <span class="nav-counter" id="counter">1 / 8</span>
+  <button id="btn-next" onclick="nextSlide()">Next →</button>
+</div>
+
+<div class="kbd">← → arrow keys</div>
+<div class="fs-hint" onclick="toggleFullscreen()" title="Click for fullscreen">⛶ Fullscreen (F)</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const dotsEl = document.getElementById('nav-dots');
+  const counter = document.getElementById('counter');
+  const btnPrev = document.getElementById('btn-prev');
+  const btnNext = document.getElementById('btn-next');
+  let cur = 0;
+
+  // Build dots
+  slides.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'nav-dot' + (i === 0 ? ' active' : '');
+    d.onclick = () => goTo(i);
+    dotsEl.appendChild(d);
+  });
+
+  function goTo(n) {
+    if (n < 0 || n >= slides.length) return;
+    slides[cur].classList.remove('active');
+    slides[cur].classList.add('exit');
+    const prev = cur;
+    cur = n;
+    setTimeout(() => slides[prev].classList.remove('exit'), 400);
+    slides[cur].classList.add('active');
+    slides[cur].classList.remove('exit');
+
+    // Update dots
+    dotsEl.querySelectorAll('.nav-dot').forEach((d, i) => d.classList.toggle('active', i === cur));
+    counter.textContent = `${cur + 1} / ${slides.length}`;
+    btnPrev.disabled = cur === 0;
+    btnNext.disabled = cur === slides.length - 1;
+  }
+
+  function nextSlide() { goTo(cur + 1); }
+  function prevSlide() { goTo(cur - 1); }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); prevSlide(); }
+    if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+  });
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+    else document.exitFullscreen();
+  }
+</script>
+</body>
+</html>

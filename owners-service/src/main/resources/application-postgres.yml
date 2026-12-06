@@ -1,0 +1,16 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://postgres:5432/ownersdb}
+    driver-class-name: org.postgresql.Driver
+    username: ${DB_USERNAME:owners_user}
+    password: ${DB_PASSWORD:owners_pass}
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 1
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: update
+  h2:
+    console:
+      enabled: false

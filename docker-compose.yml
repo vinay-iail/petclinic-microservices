@@ -1,0 +1,100 @@
+services:
+  owners-service:
+    build:
+      context: ./owners-service
+      dockerfile: Dockerfile
+    container_name: petclinic-owners
+    ports:
+      - "8081:8081"
+    environment:
+      - JAVA_TOOL_OPTIONS=-Xms64m -Xmx192m
+    networks:
+      - petclinic-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8081/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+
+  vets-service:
+    build:
+      context: ./vets-service
+      dockerfile: Dockerfile
+    container_name: petclinic-vets
+    ports:
+      - "8082:8082"
+    environment:
+      - JAVA_TOOL_OPTIONS=-Xms64m -Xmx192m
+    networks:
+      - petclinic-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8082/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+
+  visits-service:
+    build:
+      context: ./visits-service
+      dockerfile: Dockerfile
+    container_name: petclinic-visits
+    ports:
+      - "8083:8083"
+    environment:
+      - SERVICES_OWNERS_URL=http://owners-service:8081
+      - JAVA_TOOL_OPTIONS=-Xms64m -Xmx192m
+    depends_on:
+      owners-service:
+        condition: service_healthy
+    networks:
+      - petclinic-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8083/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+
+  frontend-service:
+    build:
+      context: ./frontend-service
+      dockerfile: Dockerfile
+    container_name: petclinic-frontend
+    ports:
+      - "3000:80"
+    networks:
+      - petclinic-network
+
+  api-gateway:
+    build:
+      context: ./api-gateway
+      dockerfile: Dockerfile
+    container_name: petclinic-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      - JAVA_TOOL_OPTIONS=-Xms64m -Xmx192m
+    depends_on:
+      owners-service:
+        condition: service_healthy
+      vets-service:
+        condition: service_healthy
+      visits-service:
+        condition: service_healthy
+      frontend-service:
+        condition: service_started
+    networks:
+      - petclinic-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8080/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+
+networks:
+  petclinic-network:
+    driver: bridge
+    name: petclinic-network

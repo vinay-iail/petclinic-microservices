@@ -1,0 +1,89 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials, RETAIN_UNIQUE
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: "*"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders: "*"
+      routes:
+        - id: owners-service
+          uri: http://owners-service:8081
+          predicates:
+            - Path=/owners/**
+
+        - id: pets-service
+          uri: http://owners-service:8081
+          predicates:
+            - Path=/pets/**
+
+        - id: vets-service
+          uri: http://vets-service:8082
+          predicates:
+            - Path=/vets/**
+
+        - id: visits-service
+          uri: http://visits-service:8083
+          predicates:
+            - Path=/visits/**
+
+        - id: health-owners
+          uri: http://owners-service:8081
+          predicates:
+            - Path=/health/owners
+          filters:
+            - SetPath=/actuator/health
+
+        - id: health-vets
+          uri: http://vets-service:8082
+          predicates:
+            - Path=/health/vets
+          filters:
+            - SetPath=/actuator/health
+
+        - id: health-visits
+          uri: http://visits-service:8083
+          predicates:
+            - Path=/health/visits
+          filters:
+            - SetPath=/actuator/health
+
+        - id: frontend-service
+          uri: http://frontend-service:80
+          predicates:
+            - Path=/,/index.html
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
+  endpoint:
+    health:
+      show-details: always
+    gateway:
+      enabled: true
+
+aws:
+  xray:
+    enabled: ${AWS_XRAY_ENABLED:false}
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [api-gateway] %logger{36} - %msg%n"
+  level:
+    org.springframework.cloud.gateway: INFO
+    com.petclinic: INFO
