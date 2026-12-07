@@ -1,0 +1,22 @@
+{
+  "target": "monolith",
+  "base_url": "http://localhost:8090",
+  "timestamp": "2026-12-06 05:17:01",
+  "total_requests": 300,
+  "concurrency": 20,
+  "elapsed_sec": 0.49,
+  "avg_response_ms": 31.35,
+  "p50_response_ms": 25.17,
+  "p95_response_ms": 72.05,
+  "p99_response_ms": 97.8,
+  "throughput_rps": 613.13,
+  "error_count": 0,
+  "error_rate_pct": 0.0,
+  "avg_cpu_pct": 236.36,
+  "peak_cpu_pct": 236.36,
+  "recovery": {
+    "container": "petclinic-monolith",
+    "recovery_time_sec": 3.5,
+    "unaffected_service_available_during_outage": false
+  }
+}

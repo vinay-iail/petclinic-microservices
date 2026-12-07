@@ -1,0 +1,22 @@
+{
+  "target": "microservices",
+  "base_url": "http://localhost:8080",
+  "timestamp": "2026-12-06 05:13:03",
+  "total_requests": 300,
+  "concurrency": 20,
+  "elapsed_sec": 0.87,
+  "avg_response_ms": 56.95,
+  "p50_response_ms": 50.96,
+  "p95_response_ms": 103.17,
+  "p99_response_ms": 134.76,
+  "throughput_rps": 343.23,
+  "error_count": 0,
+  "error_rate_pct": 0.0,
+  "avg_cpu_pct": 91.94,
+  "peak_cpu_pct": 91.94,
+  "recovery": {
+    "container": "petclinic-owners",
+    "recovery_time_sec": 3.36,
+    "unaffected_service_available_during_outage": true
+  }
+}
